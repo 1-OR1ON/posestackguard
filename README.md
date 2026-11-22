@@ -24,10 +24,10 @@ The cause is an interaction between two mixins on vanilla's `CapeLayer.render`:
 3. Touch'n Motion's matching cleanup (`endLayer`, undoing `yBodyRot`) is injected at the
    method's normal return points, which the cancel skips.
 
-Result: one pose is never popped, and `yBodyRot` isn't restored either which causes a crash.
+Result: one pose is never popped, and `yBodyRot` isn't restored either, which causes a crash.
 
 **Fix (`CapeLayerMixin`):** wraps the whole method with MixinExtras `@WrapMethod` and
-return early when the chest item is Better End's `ArmoredElytra`. A method wrapper runs outside
+returns early when the chest item is Better End's `ArmoredElytra`. A method wrapper runs outside
 other mods' injections, so neither Touch'n Motion's begin nor Better End's cancel happens,
 and nothing is left unbalanced. The cape was going to be hidden anyway.
 
@@ -39,8 +39,7 @@ The cause (from reading the decompiled classes): Better End New Dawn draws the w
 with its own `ArmoredElytraLayer`, which extends `RenderLayer` (not vanilla's `ElytraLayer`)
 and has its own `ArmoredElytraModel`. That was done to stop wings being drawn twice with
 animation mods (Better End issue #70). The side effect is that every hook other mods put on
-vanilla's `ElytraLayer` (Touch'n Motion's `ElytraFollowMixin`, ETF, EMF's elytra support)
-never applies to the Lytra.
+vanilla's `ElytraLayer` (Touch'n Motion's `ElytraFollowMixin`, ETF, EMF's elytra support) never apply to the Lytra.
 
 **Fix (`ElytraLayerMixin` + `ArmoredElytraLayerMixin`):** sends a chest-slot Elytra through
 vanilla's `ElytraLayer` instead.
@@ -52,7 +51,7 @@ vanilla's `ElytraLayer` instead.
 
 The wings now use vanilla's elytra model, so they look slightly larger than with
 Better End's model. The `lytraWingScale` option shrinks or grows them.
-Elytras in other slots (BCLib's slot provider) still use Better End's layer. I haven't encountered other mods that do that so it's not implemented. Hey if it bites me it bites me ¯\_(ツ)_/¯
+Elytras in other slots (BCLib's slot provider) still use Better End's layer. I haven't encountered other mods that do that so it's not implemented. Hey if it bites me it bites me ¯\\\_(ツ)_/¯
 
 ## Extra Safety Net
 `EntityRenderDispatcherMixin` records the pose stack depth before each entity renders. If it is deeper
@@ -61,10 +60,11 @@ is logged once per entity type. With the fix above it should normally stay silen
 
 ## Config (`config/posestackguard-client.toml`)
 Values are read live while the game runs.
+
 | Option | Default | Effect |
 |---|---|---|
 | `lytraWingScale` | `1.0` | Size of the Elytra wings (0.5 to 1.5). 1.0 is vanilla elytra size; try about 0.95 to approach Better End's original size. |
-| `wingsUseCapeTexture` | `false` | Show your cape default BetterEnd elytra texture on the armored elytra wings. Players without capes still get Better End's texture. |
+| `wingsUseCapeTexture` | `false` | Show your cape / custom elytra texture on the armored elytra wings instead of Better End's default texture. Players without capes still get Better End's texture. |
 | `debugLogging` | `false` | Log (once per class) any render layer that leaves a pose behind. Logging only. |
 
 The cape fix, the vanilla-layer routing and the pose-stack safety net are always on.
