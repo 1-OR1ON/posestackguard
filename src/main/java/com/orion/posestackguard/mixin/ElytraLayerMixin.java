@@ -16,11 +16,13 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.world.entity.player.PlayerModelPart;
+import org.spongepowered.asm.mixin.Unique;
 
 /**
- * Makes the VANILLA elytra layer draw BCLib/Better End elytra items too, using
- * the item's own wing texture. That way the wings go through the same render
- * path Touch'n Motion, EMF and ETF already hook for the vanilla elytra.
+ * Makes the vanilla elytra layer draw BCLib/BE elytra. That way the wings go through the TnM and ETF hooks. Tex set by cfg
  */
 @Mixin(ElytraLayer.class)
 public abstract class ElytraLayerMixin {
@@ -46,13 +48,27 @@ public abstract class ElytraLayerMixin {
                     target = "Lnet/minecraft/client/renderer/RenderType;armorCutoutNoCull(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/renderer/RenderType;"
             )
     )
-    private RenderType posestackguard$useBclTexture(ResourceLocation texture, Operation<RenderType> original,
-                                                    @Local(argsOnly = true) LivingEntity entity) {
+    private RenderType posestackguard$chooseWingTexture(ResourceLocation texture, Operation<RenderType> original,
+                                                        @Local(argsOnly = true) LivingEntity entity) {
         ItemStack stack = entity.getItemBySlot(EquipmentSlot.CHEST);
         if (BclElytraCompat.isBclElytra(stack)) {
-            texture = BclElytraCompat.texture(stack, texture);
+            boolean keepVanillaChoice = PoseStackGuardConfig.wingsUseCapeTexture()
+                    && posestackguard$hasCapeOrElytraSkin(entity);
+            if (!keepVanillaChoice) {
+                texture = BclElytraCompat.texture(stack, texture);
+            }
         }
         return original.call(texture);
+    }
+
+    @Unique
+    private static boolean posestackguard$hasCapeOrElytraSkin(LivingEntity entity) {
+        if (entity instanceof AbstractClientPlayer player) {
+            PlayerSkin skin = player.getSkin();
+            return skin.elytraTexture() != null
+                    || (skin.capeTexture() != null && player.isModelPartShown(PlayerModelPart.CAPE));
+        }
+        return false;
     }
 
     // Optional wing scale, applied right after vanilla's translate to the attachment point.

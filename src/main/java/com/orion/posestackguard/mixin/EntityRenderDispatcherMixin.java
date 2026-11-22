@@ -18,9 +18,8 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Remembers how deep the PoseStack is before each entity renders. If it is
- * deeper afterwards, some mod pushed without popping: log it (once per entity
- * type) and pop the extras so vanilla's end-of-frame check doesn't crash.
+ Remembers how deep the PoseStack is before each entity renders. If it is deeper after Xmod pushed without popping:
+ log it (once per entity type) and pop the extras so vanilla's end-of-frame check doesn't crash.
  */
 @Mixin(EntityRenderDispatcher.class)
 public abstract class EntityRenderDispatcherMixin {
@@ -28,7 +27,7 @@ public abstract class EntityRenderDispatcherMixin {
     @Unique
     private static final Logger POSESTACKGUARD_LOGGER = LogUtils.getLogger();
 
-    // A stack of depths, so nested render calls (if any) are handled correctly.
+    // A stack of depths, so nested render calls are handled correctly.
     @Unique
     private static final ThreadLocal<ArrayDeque<Integer>> POSESTACKGUARD_DEPTHS =
             ThreadLocal.withInitial(ArrayDeque::new);

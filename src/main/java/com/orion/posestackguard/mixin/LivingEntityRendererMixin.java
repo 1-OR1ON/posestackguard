@@ -18,9 +18,9 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * DIAGNOSTIC ONLY, enabled with debugLogging in the config (off by default).
- * Wraps each render layer call and logs the layer class that leaves an extra pose
- * on the stack. It never pops anything; EntityRenderDispatcherMixin does the cleanup.
+ * DIAGNOSTIC ONLY, enabled with debugLogging in the config
+ * Wraps each render layer call and logs the layer class that leaves an extra pose on the stack
+ * It never pops anything; EntityRenderDispatcherMixin does the cleanup
  */
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererMixin {

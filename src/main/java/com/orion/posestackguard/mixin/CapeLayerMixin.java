@@ -12,12 +12,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
 /**
- * Better End already cancels CapeLayer.render when the chest item is its
- * ArmoredElytra, but Touch'n Motion has already run its "begin" step (a pose
- * push plus a yBodyRot change) at the top of that method, and its matching
- * "end" step is skipped by the cancel. @WrapMethod wraps the whole method,
- * including other mods' injections, so skipping here means neither mod's
- * code runs and nothing is left unbalanced.
+ * Better End cancels CapeLayer.render when the chest it's ArmoredElytra, but TnM has already run its begin step
+ * at the top of that method, and its end is skipped by the cancel. @WrapMethod wraps the whole method,
+ * including other mods' injections, so skipping here means neither mod's code runs and nothing is left unbalanced.
  */
 @Mixin(CapeLayer.class)
 public abstract class CapeLayerMixin {

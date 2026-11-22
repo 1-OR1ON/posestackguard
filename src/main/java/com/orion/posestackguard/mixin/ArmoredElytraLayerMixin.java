@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 
 /**
  * A chest-slot Lytra is drawn by the vanilla elytra layer instead (see ElytraLayerMixin),
- * so skip Better End's own layer to avoid drawing the wings twice. Other slots are untouched.
+ * skip Better End's layer to avoid drawing the wings twice. Other slots are untouched.
  */
 @Mixin(targets = "org.betterx.betterend.client.render.ArmoredElytraLayer")
 public abstract class ArmoredElytraLayerMixin {

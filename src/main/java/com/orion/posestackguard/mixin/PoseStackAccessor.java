@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 import java.util.Deque;
 
-/** Gives us read access to PoseStack's private stack so we can see how deep it is. */
+/** Gives read access to PoseStack's private stack so we can see how deep it is. */
 @Mixin(PoseStack.class)
 public interface PoseStackAccessor {
     @Accessor("poseStack")
