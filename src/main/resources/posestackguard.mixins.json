@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.example.posestackguard.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ArmoredElytraLayerMixin",
+    "CapeLayerMixin",
+    "ElytraLayerMixin",
+    "EntityRenderDispatcherMixin",
+    "LivingEntityRendererMixin",
+    "PoseStackAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
