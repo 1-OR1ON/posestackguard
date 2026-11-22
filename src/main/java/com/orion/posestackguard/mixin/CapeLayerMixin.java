@@ -1,4 +1,4 @@
-package com.example.posestackguard.mixin;
+package com.orion.posestackguard.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;

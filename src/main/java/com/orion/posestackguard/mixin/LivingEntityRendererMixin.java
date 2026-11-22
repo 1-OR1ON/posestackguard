@@ -1,5 +1,6 @@
-package com.example.posestackguard.mixin;
+package com.orion.posestackguard.mixin;
 
+import com.orion.posestackguard.PoseStackGuardConfig;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -17,10 +18,9 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Wraps each render layer call. If a layer leaves an extra pose on the stack,
- * log the layer class (once) and pop the extras immediately, so the layers drawn
- * after it don't inherit its leftover transform. The entity-level guard in
- * EntityRenderDispatcherMixin remains as a second safety net.
+ * DIAGNOSTIC ONLY, enabled with debugLogging in the config (off by default).
+ * Wraps each render layer call and logs the layer class that leaves an extra pose
+ * on the stack. It never pops anything; EntityRenderDispatcherMixin does the cleanup.
  */
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererMixin {
@@ -43,20 +43,19 @@ public abstract class LivingEntityRendererMixin {
                                           float limbSwing, float limbSwingAmount, float partialTicks,
                                           float ageInTicks, float netHeadYaw, float headPitch,
                                           Operation<Void> original) {
+        if (!PoseStackGuardConfig.debugLogging()) {
+            original.call(layer, poseStack, buffer, light, entity,
+                    limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch);
+            return;
+        }
         int before = ((PoseStackAccessor) (Object) poseStack).posestackguard$getStack().size();
         original.call(layer, poseStack, buffer, light, entity,
                 limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch);
         int after = ((PoseStackAccessor) (Object) poseStack).posestackguard$getStack().size();
-        if (after > before) {
-            for (int i = after; i > before; i--) {
-                poseStack.popPose();
-            }
-            String name = layer.getClass().getName();
-            if (POSESTACKGUARD_LAYERS_REPORTED.add(name)) {
-                POSESTACKGUARD_LAYER_LOGGER.warn(
-                        "[PoseStackGuard] Render LAYER {} left {} extra pose(s) while rendering {}.",
-                        name, after - before, entity.getClass().getName());
-            }
+        if (after > before && POSESTACKGUARD_LAYERS_REPORTED.add(layer.getClass().getName())) {
+            POSESTACKGUARD_LAYER_LOGGER.warn(
+                    "[PoseStackGuard] Render LAYER {} left {} extra pose(s) while rendering {}.",
+                    layer.getClass().getName(), after - before, entity.getClass().getName());
         }
     }
 }

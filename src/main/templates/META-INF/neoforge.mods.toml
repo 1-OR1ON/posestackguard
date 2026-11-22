@@ -7,9 +7,12 @@ config="posestackguard.mixins.json"
 
 [[mods]]
 modId="posestackguard"
-version="1.0.5"
+version="1.2.0"
 displayName="Pose Stack Guard"
-description='''Client-side safety net: if a mod leaves the render pose stack unbalanced while drawing an entity, log which entity and clean it up instead of crashing.'''
+logoFile="posestackguard.png"
+description='''Client-side mod. Stops cape/elytra pose-stack crash | Better End Elytra wings now work with EMF | Safety net for unbalanced render poses.
+Details in the README
+Elytra size can be adjusted via config!'''
 
 [[dependencies.posestackguard]]
 modId="neoforge"

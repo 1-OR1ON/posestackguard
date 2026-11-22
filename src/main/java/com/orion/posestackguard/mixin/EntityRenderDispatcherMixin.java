@@ -1,4 +1,4 @@
-package com.example.posestackguard.mixin;
+package com.orion.posestackguard.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
