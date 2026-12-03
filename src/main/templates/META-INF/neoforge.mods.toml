@@ -7,7 +7,7 @@ config="posestackguard.mixins.json"
 
 [[mods]]
 modId="posestackguard"
-version="1.2.0"
+version="2.0.0"
 displayName="EMF Pose Stack Guard"
 logoFile="posestackguard.png"
 description='''Client-side mod. Stops cape/elytra pose-stack crash | Better End Elytra wings now work with EMF | Safety net for unbalanced render poses.

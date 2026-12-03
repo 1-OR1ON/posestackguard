@@ -9,7 +9,8 @@
     "ElytraLayerMixin",
     "EntityRenderDispatcherMixin",
     "LivingEntityRendererMixin",
-    "PoseStackAccessor"
+    "PoseStackAccessor",
+    "SpectrumCapeLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

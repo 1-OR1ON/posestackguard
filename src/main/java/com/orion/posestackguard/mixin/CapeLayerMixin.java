@@ -3,6 +3,7 @@ package com.orion.posestackguard.mixin;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.orion.posestackguard.PoseStackGuardConfig;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.layers.CapeLayer;
@@ -12,9 +13,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
 /**
- * Better End cancels CapeLayer.render when the chest it's ArmoredElytra, but TnM has already run its begin step
- * at the top of that method, and its end is skipped by the cancel. @WrapMethod wraps the whole method,
- * including other mods' injections, so skipping here means neither mod's code runs and nothing is left unbalanced.
+ * Skips vanilla's CapeLayer.render for items that draw their own cape: Better End's ArmoredElytra
+ * (also what stops the Touch'n Motion pose-stack crash) and, optionally, Spectrum's bedrock armor.
+ * @WrapMethod wraps the whole method, including other mods' injections, so neither mod's code runs.
  */
 @Mixin(CapeLayer.class)
 public abstract class CapeLayerMixin {
@@ -23,12 +24,14 @@ public abstract class CapeLayerMixin {
     private static final String POSESTACKGUARD_ARMORED_ELYTRA = "org.betterx.betterend.item.ArmoredElytra";
 
     @WrapMethod(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/player/AbstractClientPlayer;FFFFFF)V")
-    private void posestackguard$skipForArmoredElytra(PoseStack poseStack, MultiBufferSource buffer, int light,
-                                                     AbstractClientPlayer player,
-                                                     float limbSwing, float limbSwingAmount, float partialTicks,
-                                                     float ageInTicks, float netHeadYaw, float headPitch,
-                                                     Operation<Void> original) {
-        if (posestackguard$isArmoredElytra(player.getItemBySlot(EquipmentSlot.CHEST).getItem())) {
+    private void posestackguard$skipForCustomCapes(PoseStack poseStack, MultiBufferSource buffer, int light,
+                                                   AbstractClientPlayer player,
+                                                   float limbSwing, float limbSwingAmount, float partialTicks,
+                                                   float ageInTicks, float netHeadYaw, float headPitch,
+                                                   Operation<Void> original) {
+        Item chest = player.getItemBySlot(EquipmentSlot.CHEST).getItem();
+        if (posestackguard$isArmoredElytra(chest)
+                || (!PoseStackGuardConfig.spectrumUseRegularCape() && posestackguard$isSpectrumBedrock(chest))) {
             return;
         }
         original.call(poseStack, buffer, light, player,
@@ -39,6 +42,16 @@ public abstract class CapeLayerMixin {
     private static boolean posestackguard$isArmoredElytra(Item item) {
         for (Class<?> c = item.getClass(); c != null; c = c.getSuperclass()) {
             if (POSESTACKGUARD_ARMORED_ELYTRA.equals(c.getName())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Unique
+    private static boolean posestackguard$isSpectrumBedrock(Item item) {
+        for (Class<?> c = item.getClass(); c != null; c = c.getSuperclass()) {
+            if (c.getName().startsWith("de.dafuqs.spectrum.") && c.getSimpleName().equals("BedrockArmorItem")) {
                 return true;
             }
         }

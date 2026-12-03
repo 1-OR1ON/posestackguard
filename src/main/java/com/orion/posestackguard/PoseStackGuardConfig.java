@@ -23,6 +23,11 @@ public final class PoseStackGuardConfig {
                     " Off by default!")
             .define("debugLogging", false);
 
+    private static final ModConfigSpec.BooleanValue SPECTRUM_USE_REGULAR_CAPE = BUILDER
+            .comment("Spectrum bedrock armor: if true, hide Spectrum's own back cape and show the player's regular",
+                    "cape instead (vanilla physics and every mod hook on it). Players without a regular cape",
+                    "still get Spectrum's. If false, Spectrum's cape is shown and the regular one is hidden.")
+            .define("spectrumUseRegularCape", false);
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 
@@ -48,6 +53,14 @@ public final class PoseStackGuardConfig {
     public static boolean wingsUseCapeTexture() {
         try {
             return WINGS_USE_CAPE_TEXTURE.get();
+        } catch (IllegalStateException notLoadedYet) {
+            return false;
+        }
+    }
+
+    public static boolean spectrumUseRegularCape() {
+        try {
+            return SPECTRUM_USE_REGULAR_CAPE.get();
         } catch (IllegalStateException notLoadedYet) {
             return false;
         }
