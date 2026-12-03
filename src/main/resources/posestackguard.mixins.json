@@ -10,7 +10,9 @@
     "EntityRenderDispatcherMixin",
     "LivingEntityRendererMixin",
     "PoseStackAccessor",
-    "SpectrumCapeLayerMixin"
+    "SpectrumCapeLayerMixin",
+    "PastelCapeLayerMixin",
+    "PastelCapeSuppressionMixin"
   ],
   "injectors": {
     "defaultRequire": 1
