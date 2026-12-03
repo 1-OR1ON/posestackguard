@@ -26,10 +26,7 @@ The cause is an interaction between two mixins on vanilla's `CapeLayer.render`:
 
 Result: one pose is never popped, and `yBodyRot` isn't restored either, which causes a crash.
 
-**Fix (`CapeLayerMixin`):** wraps the whole method with MixinExtras `@WrapMethod` and
-returns early when the chest item is Better End's `ArmoredElytra`. A method wrapper runs outside
-other mods' injections, so neither Touch'n Motion's begin nor Better End's cancel happens,
-and nothing is left unbalanced. The cape was going to be hidden anyway.
+**Fix:** skip vanilla cape rendering for Better End's armored elytra before the conflicting hooks run.
 
 ### 2. Wings ignoring animations
 With EMF/Touch'n Motion, vanilla elytra wings follow the animated body, but the Lytra
@@ -41,17 +38,15 @@ and has its own `ArmoredElytraModel`. That was done to stop wings being drawn tw
 animation mods (Better End issue #70). The side effect is that every hook other mods put on
 vanilla's `ElytraLayer` (Touch'n Motion's `ElytraFollowMixin`, ETF, EMF's elytra support) never apply to the Lytra.
 
-**Fix (`ElytraLayerMixin` + `ArmoredElytraLayerMixin`):** sends a chest-slot Elytra through
-vanilla's `ElytraLayer` instead.
-- `shouldRender` (NeoForge's overridable hook) returns true for BCLib elytra items.
-- The call to `RenderType.armorCutoutNoCull` is wrapped to choose the wing texture. By default it swaps in
-  the item's own texture (`BCLElytraItem.getModelTexture()`) because vanilla would otherwise prefer the
-  player's cape or custom elytra skin. If `wingsUseCapeTexture` is on, a player who has a cape or elytra
-  skin keeps it on the wings, and players without one still get the default Elytra texture.
+**Fix:** route chest-slot elytra through vanilla's layer and preserve Better End's texture by default.
 
 The wings now use vanilla's elytra model, so they look slightly larger than with
 Better End's model. The `lytraWingScale` option shrinks or grows them.
 Elytras in other slots (BCLib's slot provider) still use Better End's layer. I haven't encountered other mods that do that so it's not implemented. Hey if it bites me it bites me ¯\\\_(ツ)_/¯
+
+### 3. Bedrock armor capes
+Attach the cape render to Spectrum and Pastel's bedrock armor model. `bedrockArmorCape` optionally
+shows the player's regular cape instead.
 
 ## Extra Safety Net
 `EntityRenderDispatcherMixin` records the pose stack depth before each entity renders. If it is deeper
@@ -66,6 +61,7 @@ Values are read live while the game runs.
 | `lytraWingScale` | `1.0` | Size of the Elytra wings (0.5 to 1.5). 1.0 is vanilla elytra size; try about 0.95 to approach Better End's original size. |
 | `wingsUseCapeTexture` | `false` | Show your cape / custom elytra texture on the armored elytra wings instead of Better End's default texture. Players without capes still get Better End's texture. |
 | `debugLogging` | `false` | Log (once per class) any render layer that leaves a pose behind. Logging only. |
+| `bedrockArmorCape` | `false` | For Spectrum/Pastel bedrock armor, show the player's regular cape instead of the armor cape. |
 
 The cape fix, the vanilla-layer routing and the pose-stack safety net are always on.
 

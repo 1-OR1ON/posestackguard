@@ -1,5 +1,6 @@
 package com.orion.posestackguard;
 
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Written to config/posestackguard-client.toml. Values are read live, no restart needed. */
@@ -23,15 +24,32 @@ public final class PoseStackGuardConfig {
                     " Off by default!")
             .define("debugLogging", false);
 
-    private static final ModConfigSpec.BooleanValue SPECTRUM_USE_REGULAR_CAPE = BUILDER
-            .comment("Spectrum bedrock armor: if true, hide Spectrum's own back cape and show the player's regular",
-                    "cape instead (vanilla physics and every mod hook on it). Players without a regular cape",
-                    "still get Spectrum's. If false, Spectrum's cape is shown and the regular one is hidden.")
-            .define("spectrumUseRegularCape", false);
+    private static final String BEDROCK_ARMOR_NAME = bedrockArmorName();
+
+    private static final ModConfigSpec.BooleanValue BEDROCK_ARMOR_CAPE = BUILDER
+            .comment(BEDROCK_ARMOR_NAME + " bedrock armor: if true, hide " + BEDROCK_ARMOR_NAME
+                            + "'s own back cape and show the player's regular cape instead. Players without a regular cape",
+                    "still get " + BEDROCK_ARMOR_NAME + "'s.")
+            .define("bedrockArmorCape", false);
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private PoseStackGuardConfig() {
+    }
+
+    private static String bedrockArmorName() {
+        boolean hasSpectrum = ModList.get().isLoaded("spectrum");
+        boolean hasPastel = ModList.get().isLoaded("pastel");
+        if (hasSpectrum && hasPastel) {
+            return "Spectrum/Pastel";
+        }
+        if (hasPastel) {
+            return "Pastel";
+        }
+        if (hasSpectrum) {
+            return "Spectrum";
+        }
+        return "Spectrum/Pastel";
     }
 
     public static float lytraWingScale() {
@@ -58,9 +76,9 @@ public final class PoseStackGuardConfig {
         }
     }
 
-    public static boolean spectrumUseRegularCape() {
+    public static boolean bedrockArmorCape() {
         try {
-            return SPECTRUM_USE_REGULAR_CAPE.get();
+            return BEDROCK_ARMOR_CAPE.get();
         } catch (IllegalStateException notLoadedYet) {
             return false;
         }

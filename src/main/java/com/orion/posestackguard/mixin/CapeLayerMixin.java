@@ -33,11 +33,11 @@ public abstract class CapeLayerMixin {
                                                    Operation<Void> original) {
         Item chest = player.getItemBySlot(EquipmentSlot.CHEST).getItem();
         if (posestackguard$isArmoredElytra(chest)
-                || (!PoseStackGuardConfig.spectrumUseRegularCape() && posestackguard$isSpectrumBedrock(chest))
-                || (!PoseStackGuardConfig.spectrumUseRegularCape() && posestackguard$isPastelBedrock(chest))) {
+                || (!PoseStackGuardConfig.bedrockArmorCape() && posestackguard$isSpectrumBedrock(chest))
+                || (!PoseStackGuardConfig.bedrockArmorCape() && posestackguard$isPastelBedrock(chest))) {
             return;
         }
-        if (PoseStackGuardConfig.spectrumUseRegularCape()
+        if (PoseStackGuardConfig.bedrockArmorCape()
                 && posestackguard$isPastelBedrock(chest)
                 && player.getSkin().capeTexture() != null
                 && player.isModelPartShown(PlayerModelPart.CAPE)) {

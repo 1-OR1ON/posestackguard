@@ -62,7 +62,7 @@ public abstract class PastelCapeLayerMixin {
     private void posestackguard$swapForRegularCape(ModelPart part, PoseStack poseStack, VertexConsumer consumer,
                                                    int light, int overlay, Operation<Void> original,
                                                    @Local(argsOnly = true) LivingEntity entity) {
-        if (PoseStackGuardConfig.spectrumUseRegularCape()
+        if (PoseStackGuardConfig.bedrockArmorCape()
                 && entity instanceof AbstractClientPlayer player
                 && player.getSkin().capeTexture() != null
                 && player.isModelPartShown(PlayerModelPart.CAPE)) {
