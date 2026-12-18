@@ -41,10 +41,18 @@ vanilla's `ElytraLayer` (Touch'n Motion's `ElytraFollowMixin`, ETF, EMF's elytra
 **Fix:** route chest-slot elytra through vanilla's layer and preserve Better End's texture by default.
 
 The wings now use vanilla's elytra model, so they look slightly larger than with
-Better End's model. The `lytraWingScale` option shrinks or grows them.
+Better End's model. `scaling.lytraWingScale` controls BCLib wings, while
+`scaling.cataclysmElytraScale` controls Cataclysm wings in all three modes. Both scales
+are applied at the wing pivot.
 Elytras in other slots (BCLib's slot provider) still use Better End's layer. I haven't encountered other mods that do that so it's not implemented. Hey if it bites me it bites me ¯\\\_(ツ)_/¯
 
-### 3. Bedrock armor capes
+### 3. Cataclysm Elytra appearance
+For Cataclysm's Ignitium Elytra Chestplate, `cataclysmElytraMode` can switch between
+the vanilla elytra model and texture (`VANILLA`), Cataclysm's original wings and texture
+(`CATACLYSM`), or the vanilla model with this mod's `catastrophicelytra.png` texture
+(`CUSTOM`). The custom appearance is selected by default.
+
+### 4. Bedrock armor capes
 Attach the cape render to Spectrum and Pastel's bedrock armor model. `bedrockArmorCape` optionally
 shows the player's regular cape instead.
 
@@ -53,17 +61,23 @@ shows the player's regular cape instead.
 afterwards, some mod pushed without popping: the extra poses are popped and a one-line warning
 is logged once per entity type. With the fix above it should normally stay silent.
 
+Touch'n Motion's non-finite elytra turn offsets are reset to zero before they can poison the
+player's body rotation.
+
 ## Config (`config/posestackguard-client.toml`)
 Values are read live while the game runs.
 
 | Option | Default | Effect |
 |---|---|---|
-| `lytraWingScale` | `1.0` | Size of the Elytra wings (0.5 to 1.5). 1.0 is vanilla elytra size; try about 0.95 to approach Better End's original size. |
+| `scaling.lytraWingScale` | `1.0` | Scale of BCLib wings (0.5 to 1.5). Applied after the attachment-point translation. |
+| `scaling.cataclysmElytraScale` | `1.0` | Scale of Cataclysm wings in all three modes (0.5 to 1.5). |
+| `cataclysmElytraMode` | `CUSTOM` | `VANILLA`, `CATACLYSM`, or `CUSTOM` appearance for Cataclysm's Ignitium Elytra Chestplate. |
 | `wingsUseCapeTexture` | `false` | Show your cape / custom elytra texture on the armored elytra wings instead of Better End's default texture. Players without capes still get Better End's texture. |
 | `debugLogging` | `false` | Log (once per class) any render layer that leaves a pose behind. Logging only. |
 | `bedrockArmorCape` | `false` | For Spectrum/Pastel bedrock armor, show the player's regular cape instead of the armor cape. |
 
-The cape fix, the vanilla-layer routing and the pose-stack safety net are always on.
+The cape fix, BCLib vanilla-layer routing and pose-stack safety net are always on.
+Cataclysm's wing routing follows `cataclysmElytraMode`.
 
 ## Project layout
 - `PoseStackGuardMod`: empty client-only `@Mod` class that registers the config.
@@ -72,6 +86,7 @@ The cape fix, the vanilla-layer routing and the pose-stack safety net are always
   aren't needed to compile. It lives outside the mixin package on purpose: mixin classes can't be
   referenced directly, ordinary helpers can.
 - `mixin/`: `CapeLayerMixin`, `ElytraLayerMixin`, `ArmoredElytraLayerMixin`,
+  `CataclysmElytraModelMixin`, `TouchNMotionTurnSanitizerMixin`,
   `EntityRenderDispatcherMixin`, `LivingEntityRendererMixin` (debug), `PoseStackAccessor`.
 - `src/main/resources/posestackguard.mixins.json`: lists the mixins (all under `client`).
 - `src/main/templates/META-INF/neoforge.mods.toml`: mod metadata.

@@ -6,13 +6,15 @@
   "client": [
     "ArmoredElytraLayerMixin",
     "CapeLayerMixin",
+    "CataclysmElytraModelMixin",
     "ElytraLayerMixin",
     "EntityRenderDispatcherMixin",
     "LivingEntityRendererMixin",
     "PoseStackAccessor",
     "SpectrumCapeLayerMixin",
     "PastelCapeLayerMixin",
-    "PastelCapeSuppressionMixin"
+    "PastelCapeSuppressionMixin",
+    "TouchNMotionTurnSanitizerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

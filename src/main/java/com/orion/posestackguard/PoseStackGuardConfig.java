@@ -6,11 +6,34 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** Written to config/posestackguard-client.toml. Values are read live, no restart needed. */
 public final class PoseStackGuardConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+    private static final ModConfigSpec.Builder SCALING = BUILDER.push("scaling");
 
-    private static final ModConfigSpec.DoubleValue LYTRA_WING_SCALE = BUILDER
-            .comment("Size of BetterEnd/BCLib elytra wings drawn through the vanilla elytra layer.",
-                    "1.0 = vanilla elytra size. Better End's own wing model is a bit smaller I recommend 0.95")
+    private static final ModConfigSpec.DoubleValue LYTRA_WING_SCALE = SCALING
+            .comment("Scale of BCLib elytra wings drawn through the vanilla elytra layer.",
+                    "1.0 = vanilla size; applied after the attachment-point translation.")
             .defineInRange("lytraWingScale", 1.0D, 0.5D, 1.5D);
+
+    private static final ModConfigSpec.DoubleValue CATACLYSM_ELYTRA_SCALE = SCALING
+            .comment("Scale of Cataclysm's Ignitium Elytra Chestplate wings.",
+                    "Applies to both Cataclysm's model and the vanilla-rigged modes.")
+            .defineInRange("cataclysmElytraScale", 1.0D, 0.5D, 1.5D);
+
+    static {
+        BUILDER.pop();
+    }
+
+    public enum CataclysmElytraMode {
+        VANILLA,
+        CATACLYSM,
+        CUSTOM
+    }
+
+    private static final ModConfigSpec.EnumValue<CataclysmElytraMode> CATACLYSM_ELYTRA_MODE = BUILDER
+            .comment("Wing appearance for Cataclysm's Ignitium Elytra Chestplate.",
+                    "VANILLA uses the vanilla elytra texture and model.",
+                    "CATACLYSM keeps Cataclysm's original wings and texture.",
+                    "CUSTOM uses catastrophicelytra.png on the vanilla elytra model.")
+            .defineEnum("cataclysmElytraMode", CataclysmElytraMode.CUSTOM);
 
     private static final ModConfigSpec.BooleanValue WINGS_USE_CAPE_TEXTURE = BUILDER
             .comment("If true, a player's cape texture is shown instead of the BetterEnd's one.",
@@ -57,6 +80,22 @@ public final class PoseStackGuardConfig {
             return LYTRA_WING_SCALE.get().floatValue();
         } catch (IllegalStateException notLoadedYet) {
             return 1.0F;
+        }
+    }
+
+    public static float cataclysmElytraScale() {
+        try {
+            return CATACLYSM_ELYTRA_SCALE.get().floatValue();
+        } catch (IllegalStateException notLoadedYet) {
+            return 1.0F;
+        }
+    }
+
+    public static CataclysmElytraMode cataclysmElytraMode() {
+        try {
+            return CATACLYSM_ELYTRA_MODE.get();
+        } catch (IllegalStateException notLoadedYet) {
+            return CataclysmElytraMode.CUSTOM;
         }
     }
 
