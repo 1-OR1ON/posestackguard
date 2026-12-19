@@ -61,7 +61,8 @@ Scorched Guns' EMF compatibility checks for an EMF 2 context class that EMF 3 re
 is present, this mod bridges those context lookups to EMF 3's render state so Scorched Guns can use
 its clean first-person arm rendering for guns. This is limited to Scorched Guns' optional EMF
 compatibility. In third person, Scorched Guns keeps its weapon-specific arm rotations while this mod
-restores EMF's animated shoulder pivots, keeping the arms attached to the torso.
+restores EMF's animated shoulder pivots, keeping the arms attached to the torso. Its body-yaw
+offset is skipped while elytra-flying so the weapon pose does not turn the player sideways.
 
 ## Extra Safety Net
 `EntityRenderDispatcherMixin` records the pose stack depth before each entity renders. If it is deeper

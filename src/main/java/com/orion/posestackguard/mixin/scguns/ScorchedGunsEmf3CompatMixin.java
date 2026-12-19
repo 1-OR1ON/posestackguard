@@ -1,4 +1,4 @@
-package com.orion.posestackguard.mixin;
+package com.orion.posestackguard.mixin.scguns;
 
 import com.orion.posestackguard.compat.ScorchedGunsEmf3Bridge;
 import com.orion.posestackguard.compat.ScorchedGunsEmf3PoseState;

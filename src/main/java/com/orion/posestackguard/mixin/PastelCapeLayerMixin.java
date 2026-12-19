@@ -6,14 +6,11 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.orion.posestackguard.PoseStackGuardConfig;
-import net.minecraft.client.model.HumanoidModel;
+import com.orion.posestackguard.BedrockCapeCompat;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.PlayerModelPart;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -31,22 +28,11 @@ public abstract class PastelCapeLayerMixin {
                                            float ageInTicks, float netHeadYaw, float headPitch,
                                            Operation<Void> original) {
         RenderLayer<?, ?> self = (RenderLayer<?, ?>) (Object) this;
-        if (!(self.getParentModel() instanceof HumanoidModel<?> model)) {
-            original.call(poseStack, buffer, light, entity,
-                    limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch);
-            return;
-        }
-        poseStack.pushPose();
-        model.body.translateAndRotate(poseStack);
-        try {
-            original.call(poseStack, buffer, light, entity,
-                    limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch);
-        } finally {
-            poseStack.popPose();
-        }
+        BedrockCapeCompat.renderAttachedToBody(self, poseStack, buffer, light, entity,
+                limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, original);
     }
 
-    // Spectrum adds its own crouch offsets by hand; the body part already carries the crouch tilt.
+    // The layer adds its own crouch offset; the body part already carries the crouch tilt.
     @WrapOperation(method = RENDER,
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isCrouching()Z"))
     private boolean posestackguard$noDoubleCrouch(LivingEntity entity, Operation<Boolean> original) {
@@ -62,10 +48,7 @@ public abstract class PastelCapeLayerMixin {
     private void posestackguard$swapForRegularCape(ModelPart part, PoseStack poseStack, VertexConsumer consumer,
                                                    int light, int overlay, Operation<Void> original,
                                                    @Local(argsOnly = true) LivingEntity entity) {
-        if (PoseStackGuardConfig.bedrockArmorCape()
-                && entity instanceof AbstractClientPlayer player
-                && player.getSkin().capeTexture() != null
-                && player.isModelPartShown(PlayerModelPart.CAPE)) {
+        if (BedrockCapeCompat.shouldUsePlayerCape(entity)) {
             return;
         }
         original.call(part, poseStack, consumer, light, overlay);

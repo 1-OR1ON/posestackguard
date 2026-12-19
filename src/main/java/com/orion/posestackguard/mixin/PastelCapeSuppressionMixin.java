@@ -2,6 +2,7 @@ package com.orion.posestackguard.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.orion.posestackguard.BedrockCapeCompat;
 import com.orion.posestackguard.PastelCapeRenderContext;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -19,19 +20,9 @@ public abstract class PastelCapeSuppressionMixin {
         ItemStack equipped = original.call(entity, slot);
         if (PastelCapeRenderContext.isActive()
                 && slot == EquipmentSlot.CHEST
-                && posestackguard$isPastelBedrock(equipped)) {
+                && BedrockCapeCompat.isPastelBedrock(equipped.getItem())) {
             return ItemStack.EMPTY;
         }
         return equipped;
-    }
-
-    private static boolean posestackguard$isPastelBedrock(ItemStack stack) {
-        for (Class<?> type = stack.getItem().getClass(); type != null; type = type.getSuperclass()) {
-            if (type.getName().startsWith("earth.terrarium.pastel.")
-                    && type.getSimpleName().equals("BedrockArmorItem")) {
-                return true;
-            }
-        }
-        return false;
     }
 }

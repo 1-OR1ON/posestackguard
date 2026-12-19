@@ -13,6 +13,7 @@ public final class ScorchedGunsEmf3PoseState {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final AtomicBoolean REPORTED_PARTS_ACCESS_FAILURE = new AtomicBoolean();
     private static final ThreadLocal<Snapshot> CAPTURED_POSE = new ThreadLocal<>();
+    private static final boolean SCORCHED_GUNS_LOADED = ModList.get().isLoaded("scguns");
 
     private static volatile Field allVanillaPartsField;
 
@@ -21,7 +22,7 @@ public final class ScorchedGunsEmf3PoseState {
 
     public static void capture(Object modelRoot) {
         CAPTURED_POSE.remove();
-        if (!ModList.get().isLoaded("scguns")) {
+        if (!SCORCHED_GUNS_LOADED) {
             return;
         }
         Boolean firstPersonHand = ScorchedGunsEmf3Bridge.isFirstPersonHand();

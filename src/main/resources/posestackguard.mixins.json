@@ -14,9 +14,10 @@
     "SpectrumCapeLayerMixin",
     "PastelCapeLayerMixin",
     "PastelCapeSuppressionMixin",
-    "ScorchedGunsEmf3CompatMixin",
-    "ScorchedGunsEmf3PoseCaptureMixin",
-    "ScorchedGunsEmf3PoseMixin",
+    "scguns.ScorchedGunsEmf3CompatMixin",
+    "scguns.ScorchedGunsEmf3PoseCaptureMixin",
+    "scguns.ScorchedGunsEmf3PivotMixin",
+    "scguns.ScorchedGunsElytraYawMixin",
     "TouchNMotionTurnSanitizerMixin"
   ],
   "injectors": {
