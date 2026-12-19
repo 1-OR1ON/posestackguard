@@ -24,12 +24,39 @@ public final class ScorchedGunsEmf3Bridge {
 
     private static volatile Bridge bridge;
     private static volatile boolean resolved;
+    private static volatile Boolean appliesGunPoseBeforeEmf;
 
     private ScorchedGunsEmf3Bridge() {
     }
 
     public static boolean isAvailable() {
         return resolve() != null;
+    }
+
+    public static boolean appliesGunPoseBeforeEmf() {
+        Boolean cached = appliesGunPoseBeforeEmf;
+        if (cached != null) {
+            return cached;
+        }
+
+        synchronized (LOCK) {
+            cached = appliesGunPoseBeforeEmf;
+            if (cached == null) {
+                try {
+                    Class<?> compat = Class.forName(
+                            "top.ribs.scguns.client.compat.OptionalClientCompat",
+                            false,
+                            ScorchedGunsEmf3Bridge.class.getClassLoader()
+                    );
+                    compat.getMethod("shouldSkipEmfPlayerAnimation");
+                    cached = true;
+                } catch (ReflectiveOperationException | LinkageError e) {
+                    cached = false;
+                }
+                appliesGunPoseBeforeEmf = cached;
+            }
+        }
+        return cached;
     }
 
     public static Boolean isFirstPersonHand() {
@@ -68,6 +95,12 @@ public final class ScorchedGunsEmf3Bridge {
         return player != null
                 && (current.gunItem.isInstance(player.getMainHandItem().getItem())
                 || current.gunItem.isInstance(player.getOffhandItem().getItem()));
+    }
+
+    public static boolean isMainHandGun(Player player) {
+        Bridge current = resolve();
+        return current != null && player != null
+                && current.gunItem.isInstance(player.getMainHandItem().getItem());
     }
 
     public static boolean isMainHandGunByContext() {

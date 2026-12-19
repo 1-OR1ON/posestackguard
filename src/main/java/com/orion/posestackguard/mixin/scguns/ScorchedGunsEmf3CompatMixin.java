@@ -18,6 +18,11 @@ public abstract class ScorchedGunsEmf3CompatMixin {
         }
     }
 
+    @Inject(method = "shouldSkipEmfPlayerAnimation()Z", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
+    private static void posestackguard$allowEmfAnimation(CallbackInfoReturnable<Boolean> cir) {
+        cir.setReturnValue(false);
+    }
+
     @Inject(method = "isEntityModelFeaturesFirstPersonHand()Z", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
     private static void posestackguard$readEmf3FirstPersonHand(CallbackInfoReturnable<Boolean> cir) {
         Boolean firstPersonHand = ScorchedGunsEmf3Bridge.isFirstPersonHand();

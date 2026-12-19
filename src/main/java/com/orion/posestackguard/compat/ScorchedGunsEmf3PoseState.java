@@ -13,6 +13,7 @@ public final class ScorchedGunsEmf3PoseState {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final AtomicBoolean REPORTED_PARTS_ACCESS_FAILURE = new AtomicBoolean();
     private static final ThreadLocal<Snapshot> CAPTURED_POSE = new ThreadLocal<>();
+    private static final ThreadLocal<PreAnimationArms> PORT_GUN_POSE = new ThreadLocal<>();
     private static final boolean SCORCHED_GUNS_LOADED = ModList.get().isLoaded("scguns");
 
     private static volatile Field allVanillaPartsField;
@@ -20,14 +21,36 @@ public final class ScorchedGunsEmf3PoseState {
     private ScorchedGunsEmf3PoseState() {
     }
 
+    public static void capturePortGunPoseBeforeEmf(Object modelRoot) {
+        PORT_GUN_POSE.remove();
+        if (!SCORCHED_GUNS_LOADED || !ScorchedGunsEmf3Bridge.appliesGunPoseBeforeEmf()
+                || !isThirdPersonMainHandGun()) {
+            return;
+        }
+
+        Map<?, ?> parts = vanillaParts(modelRoot);
+        if (parts == null) {
+            return;
+        }
+        ModelPart rightArm = part(parts, "right_arm");
+        ModelPart leftArm = part(parts, "left_arm");
+        if (rightArm != null && leftArm != null) {
+            PORT_GUN_POSE.set(new PreAnimationArms(
+                    modelRoot,
+                    ArmRotation.capture(rightArm),
+                    ArmRotation.capture(leftArm)
+            ));
+        }
+    }
+
     public static void capture(Object modelRoot) {
         CAPTURED_POSE.remove();
+        PreAnimationArms portGunPose = PORT_GUN_POSE.get();
+        PORT_GUN_POSE.remove();
         if (!SCORCHED_GUNS_LOADED) {
             return;
         }
-        Boolean firstPersonHand = ScorchedGunsEmf3Bridge.isFirstPersonHand();
-        if (firstPersonHand == null || firstPersonHand
-                || !ScorchedGunsEmf3Bridge.isMainHandGunByContext()) {
+        if (!isThirdPersonMainHandGun()) {
             return;
         }
 
@@ -56,7 +79,8 @@ public final class ScorchedGunsEmf3PoseState {
                 part(parts, "headwear"),
                 Pivot.capture(rightArm),
                 Pivot.capture(leftArm),
-                Transform.capture(head)
+                Transform.capture(head),
+                portGunPose != null && portGunPose.modelRoot == modelRoot ? portGunPose : null
         ));
     }
 
@@ -80,6 +104,10 @@ public final class ScorchedGunsEmf3PoseState {
             return;
         }
 
+        if (snapshot.portGunPose != null) {
+            snapshot.portGunPose.rightArm.applyRotation(snapshot.rightArm);
+            snapshot.portGunPose.leftArm.applyRotation(snapshot.leftArm);
+        }
         snapshot.rightArmPivot.apply(snapshot.rightArm);
         snapshot.leftArmPivot.apply(snapshot.leftArm);
         snapshot.headPose.apply(snapshot.head);
@@ -88,6 +116,12 @@ public final class ScorchedGunsEmf3PoseState {
         copyPose(snapshot.leftArm, snapshot.leftSleeve);
         copyPose(snapshot.head, snapshot.hat);
         copyPose(snapshot.head, snapshot.headwear);
+    }
+
+    private static boolean isThirdPersonMainHandGun() {
+        Boolean firstPersonHand = ScorchedGunsEmf3Bridge.isFirstPersonHand();
+        return firstPersonHand != null && !firstPersonHand
+                && ScorchedGunsEmf3Bridge.isMainHandGunByContext();
     }
 
     private static Map<?, ?> vanillaParts(Object modelRoot) {
@@ -139,9 +173,23 @@ public final class ScorchedGunsEmf3PoseState {
         }
     }
 
+    private record PreAnimationArms(Object modelRoot, ArmRotation rightArm, ArmRotation leftArm) {
+    }
+
+    private record ArmRotation(float xRot, float yRot, float zRot) {
+        private static ArmRotation capture(ModelPart part) {
+            return new ArmRotation(part.xRot, part.yRot, part.zRot);
+        }
+
+        private void applyRotation(ModelPart part) {
+            part.setRotation(xRot, yRot, zRot);
+        }
+    }
+
     private record Snapshot(Object modelRoot, ModelPart rightArm, ModelPart leftArm, ModelPart head,
                             ModelPart rightSleeve, ModelPart leftSleeve, ModelPart hat, ModelPart headwear,
-                            Pivot rightArmPivot, Pivot leftArmPivot, Transform headPose) {
+                            Pivot rightArmPivot, Pivot leftArmPivot, Transform headPose,
+                            PreAnimationArms portGunPose) {
     }
 
     private record Transform(float x, float y, float z, float xRot, float yRot, float zRot,

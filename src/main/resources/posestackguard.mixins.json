@@ -17,6 +17,7 @@
     "scguns.ScorchedGunsEmf3CompatMixin",
     "scguns.ScorchedGunsEmf3PoseCaptureMixin",
     "scguns.ScorchedGunsEmf3PivotMixin",
+    "scguns.ScorchedGunsElytraGripMixin",
     "scguns.ScorchedGunsElytraYawMixin",
     "TouchNMotionTurnSanitizerMixin"
   ],
