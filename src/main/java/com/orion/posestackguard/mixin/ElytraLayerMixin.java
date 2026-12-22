@@ -1,6 +1,7 @@
 package com.orion.posestackguard.mixin;
 
 import com.orion.posestackguard.BclElytraCompat;
+import com.orion.posestackguard.CataclysmElytraCompat;
 import com.orion.posestackguard.PoseStackGuardConfig;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -8,7 +9,6 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.layers.ElytraLayer;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,12 +27,10 @@ import org.spongepowered.asm.mixin.Unique;
  * so their wings use the vanilla model and animation hooks.
  */
 @Mixin(ElytraLayer.class)
-public abstract class ElytraLayerMixin {
+public abstract class   ElytraLayerMixin {
 
     private static final String RENDER =
             "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/LivingEntity;FFFFFF)V";
-    private static final ResourceLocation CATACLYSM_ELYTRA_ITEM =
-            ResourceLocation.fromNamespaceAndPath("cataclysm", "ignitium_elytra_chestplate");
     private static final ResourceLocation VANILLA_ELYTRA_TEXTURE =
             ResourceLocation.withDefaultNamespace("textures/entity/elytra.png");
     private static final ResourceLocation CUSTOM_ELYTRA_TEXTURE =
@@ -43,7 +41,7 @@ public abstract class ElytraLayerMixin {
     private void posestackguard$acceptBclElytra(ItemStack stack, LivingEntity entity,
                                                 CallbackInfoReturnable<Boolean> cir) {
         if (BclElytraCompat.isBclElytra(stack)
-                || (posestackguard$isCataclysmElytra(stack)
+                || (CataclysmElytraCompat.isCataclysmElytra(stack)
                 && PoseStackGuardConfig.cataclysmElytraMode()
                 != PoseStackGuardConfig.CataclysmElytraMode.CATACLYSM)) {
             cir.setReturnValue(true);
@@ -62,9 +60,15 @@ public abstract class ElytraLayerMixin {
     private RenderType posestackguard$chooseWingTexture(ResourceLocation texture, Operation<RenderType> original,
                                                         @Local(argsOnly = true) LivingEntity entity) {
         ItemStack stack = entity.getItemBySlot(EquipmentSlot.CHEST);
-        if (posestackguard$isCataclysmElytra(stack)) {
+        if (CataclysmElytraCompat.isCataclysmElytra(stack)) {
             switch (PoseStackGuardConfig.cataclysmElytraMode()) {
-                case VANILLA -> texture = VANILLA_ELYTRA_TEXTURE;
+                // Vanilla already picked the player's elytra skin or cape here; only fall back to
+                // the plain elytra texture when the player has neither.
+                case VANILLA -> {
+                    if (!posestackguard$hasCapeOrElytraSkin(entity)) {
+                        texture = VANILLA_ELYTRA_TEXTURE;
+                    }
+                }
                 case CUSTOM -> texture = CUSTOM_ELYTRA_TEXTURE;
                 case CATACLYSM -> {
                 }
@@ -89,11 +93,6 @@ public abstract class ElytraLayerMixin {
         return false;
     }
 
-    @Unique
-    private static boolean posestackguard$isCataclysmElytra(ItemStack stack) {
-        return !stack.isEmpty() && CATACLYSM_ELYTRA_ITEM.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()));
-    }
-
     // Scale after vanilla's attachment-point translation so the pivot stays on the back.
     @WrapOperation(
             method = RENDER,
@@ -107,7 +106,7 @@ public abstract class ElytraLayerMixin {
                                               @Local(argsOnly = true) LivingEntity entity) {
         original.call(poseStack, x, y, z);
         ItemStack stack = entity.getItemBySlot(EquipmentSlot.CHEST);
-        boolean cataclysmVanillaRig = posestackguard$isCataclysmElytra(stack)
+        boolean cataclysmVanillaRig = CataclysmElytraCompat.isCataclysmElytra(stack)
                 && PoseStackGuardConfig.cataclysmElytraMode()
                 != PoseStackGuardConfig.CataclysmElytraMode.CATACLYSM;
         float scale = cataclysmVanillaRig

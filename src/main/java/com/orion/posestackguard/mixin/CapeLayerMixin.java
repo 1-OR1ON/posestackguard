@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.orion.posestackguard.BedrockCapeCompat;
+import com.orion.posestackguard.CataclysmElytraCompat;
 import com.orion.posestackguard.PastelCapeRenderContext;
 import com.orion.posestackguard.PoseStackGuardConfig;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -14,9 +15,10 @@ import net.minecraft.world.item.Item;
 import org.spongepowered.asm.mixin.Mixin;
 
 /**
- * Skips vanilla's CapeLayer.render for items that draw their own cape: Better End's ArmoredElytra
- * (also what stops the Touch'n Motion pose-stack crash) and, optionally, Spectrum's bedrock armor.
- * @WrapMethod wraps the whole method, including other mods' injections, so neither mod's code runs.
+ * Skips vanilla's CapeLayer.render for items that draw their own cape or wings: Better End's
+ * ArmoredElytra (also what stops the Touch'n Motion pose-stack crash), Cataclysm's Ignitium Elytra
+ * Chestplate and, optionally, Spectrum's bedrock armor. Vanilla only hides the cape for minecraft:elytra.
+ * @WrapMethod wraps the whole method, including other mods' injections, so none of their code runs.
  */
 @Mixin(CapeLayer.class)
 public abstract class CapeLayerMixin {
@@ -28,7 +30,7 @@ public abstract class CapeLayerMixin {
                                                    float ageInTicks, float netHeadYaw, float headPitch,
                                                    Operation<Void> original) {
         Item chest = player.getItemBySlot(EquipmentSlot.CHEST).getItem();
-        if (BedrockCapeCompat.isArmoredElytra(chest)) {
+        if (BedrockCapeCompat.isArmoredElytra(chest) || CataclysmElytraCompat.isCataclysmElytra(chest)) {
             return;
         }
 

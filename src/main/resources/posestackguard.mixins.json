@@ -19,7 +19,10 @@
     "scguns.ScorchedGunsEmf3PivotMixin",
     "scguns.ScorchedGunsElytraGripMixin",
     "scguns.ScorchedGunsElytraYawMixin",
-    "TouchNMotionTurnSanitizerMixin"
+    "TouchNMotionTurnSanitizerMixin",
+    "lasso.LassoEmfPoseMixin",
+    "lasso.LassoHandSuppressMixin",
+    "lasso.HipCoilVisualMixin"
   ],
   "injectors": {
     "defaultRequire": 1
