@@ -1,0 +1,13 @@
+{
+  "itemSpecific": {
+    "minecraft:lead": {
+      "kind": "INGREDIENT",
+      "customAnimation": [
+        {
+          "type": "useItem",
+          "name": "lasso"
+        }
+      ]
+    }
+  }
+}

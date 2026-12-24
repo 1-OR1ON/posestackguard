@@ -1,0 +1,269 @@
+{
+  "schema": 3,
+  "id": "dfb2cab5-b9e9-4d17-aabf-799be060c4b7",
+  "source_pack": "",
+  "source_resource": "",
+  "export_pack": "My Punchy Animations",
+  "bindings": [
+    {
+      "scope": "ITEM",
+      "target": "minecraft:lead",
+      "label": "Lead",
+      "members": [
+        "minecraft:lead"
+      ],
+      "action": "useItem",
+      "slot": "name",
+      "key": "",
+      "original": {
+        "__punchy_studio_siblings": []
+      }
+    }
+  ],
+  "name": "lasso",
+  "length": 0.6,
+  "length_defined": true,
+  "fps": 20,
+  "loop": true,
+  "loop_mode": "loop",
+  "convention": "v2",
+  "speed": 1.0,
+  "dual_handed": false,
+  "events": [],
+  "clip_effects": [],
+  "sounds": [],
+  "interpolation": {},
+  "bones": [
+    {
+      "name": "camera_animation",
+      "parent": "",
+      "pivot": [
+        0.0,
+        28.0,
+        0.0
+      ]
+    },
+    {
+      "name": "camera",
+      "parent": "camera_animation",
+      "pivot": [
+        0.0,
+        28.0,
+        0.0
+      ]
+    },
+    {
+      "name": "body",
+      "parent": "camera",
+      "pivot": [
+        0.0,
+        12.0,
+        0.0
+      ]
+    },
+    {
+      "name": "right_arm",
+      "parent": "body",
+      "pivot": [
+        -11.0,
+        16.6,
+        -7.0
+      ]
+    },
+    {
+      "name": "item_right",
+      "parent": "right_arm",
+      "pivot": [
+        -12.0,
+        8.5,
+        -6.0
+      ]
+    },
+    {
+      "name": "itemgrip_right",
+      "parent": "item_right",
+      "pivot": [
+        -12.0,
+        8.5,
+        -6.0
+      ]
+    },
+    {
+      "name": "base_right",
+      "parent": "itemgrip_right",
+      "pivot": [
+        -10.5,
+        8.1,
+        -9.5
+      ]
+    },
+    {
+      "name": "top_right",
+      "parent": "itemgrip_right",
+      "pivot": [
+        -10.5,
+        8.1,
+        -15.5
+      ]
+    },
+    {
+      "name": "left_arm",
+      "parent": "body",
+      "pivot": [
+        11.0,
+        16.5,
+        -7.0
+      ]
+    },
+    {
+      "name": "item_left",
+      "parent": "left_arm",
+      "pivot": [
+        12.0,
+        8.5,
+        -6.0
+      ]
+    },
+    {
+      "name": "itemgrip_left",
+      "parent": "item_left",
+      "pivot": [
+        12.0,
+        8.5,
+        -6.0
+      ]
+    },
+    {
+      "name": "base_left",
+      "parent": "itemgrip_left",
+      "pivot": [
+        10.5,
+        8.0,
+        -9.5
+      ]
+    },
+    {
+      "name": "top_left",
+      "parent": "itemgrip_left",
+      "pivot": [
+        10.5,
+        8.0,
+        -15.5
+      ]
+    },
+    {
+      "name": "torso",
+      "parent": "body",
+      "pivot": [
+        0.0,
+        24.0,
+        0.0
+      ]
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "pivot": [
+        0.0,
+        24.0,
+        0.0
+      ]
+    },
+    {
+      "name": "right_leg",
+      "parent": "body",
+      "pivot": [
+        -2.0,
+        12.0,
+        0.0
+      ]
+    },
+    {
+      "name": "left_leg",
+      "parent": "body",
+      "pivot": [
+        2.0,
+        12.0,
+        0.0
+      ]
+    }
+  ],
+  "tracks": {
+    "right_arm": {
+      "rotation": {
+        "0.0": {
+          "post": [
+            -10.000519,
+            5.926,
+            14.818
+          ],
+          "interpolation": "linear"
+        },
+        "0.3": {
+          "post": [
+            -10.634,
+            2.038,
+            5.829
+          ],
+          "interpolation": "linear"
+        },
+        "0.6": {
+          "post": [
+            -10.000519,
+            5.926,
+            14.818
+          ],
+          "interpolation": "linear"
+        }
+      },
+      "position": {
+        "0.0": {
+          "post": [
+            0.107,
+            1.114,
+            -2.3957665
+          ],
+          "interpolation": "linear"
+        }
+      }
+    },
+    "left_arm": {
+      "rotation": {
+        "0.0": {
+          "post": [
+            -10.001,
+            5.926,
+            14.818
+          ],
+          "interpolation": "linear"
+        },
+        "0.3": {
+          "post": [
+            -10.634,
+            2.038,
+            5.829
+          ],
+          "interpolation": "linear"
+        },
+        "0.6": {
+          "post": [
+            -10.001,
+            5.926,
+            14.818
+          ],
+          "interpolation": "linear"
+        }
+      },
+      "position": {
+        "0.0": {
+          "post": [
+            0.107,
+            1.114,
+            -2.3957665
+          ],
+          "interpolation": "linear"
+        }
+      }
+    }
+  }
+}

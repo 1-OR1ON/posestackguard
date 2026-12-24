@@ -2,6 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.orion.posestackguard.mixin",
+  "plugin": "com.orion.posestackguard.mixin.PoseStackGuardMixinLassoPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
     "ArmoredElytraLayerMixin",
@@ -21,8 +22,7 @@
     "scguns.ScorchedGunsElytraYawMixin",
     "TouchNMotionTurnSanitizerMixin",
     "lasso.LassoEmfPoseMixin",
-    "lasso.LassoHandSuppressMixin",
-    "lasso.HipCoilVisualMixin"
+    "lasso.LassoHandSuppressMixin"
   ],
   "injectors": {
     "defaultRequire": 1
